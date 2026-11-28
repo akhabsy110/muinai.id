@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muin AI: asisten tanya-jawab fiqh bersumber kitab</title>
+<meta name="description" content="Muin AI menjawab pertanyaan fiqh dari kitab-kitab mu'tamad. Setiap nukilan menyebut nama kitab, juz, dan halaman. Paket Fiqh Syafi'i, Fiqh 4 Madzhab, dan Lengkap.">
+<meta name="theme-color" content="#0F2C4D">
+<link rel="icon" type="image/svg+xml" href="aset/logo/muin-favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="aset/logo/muin-favicon-32.png">
+<!--
+  Varian C: pustaka di malam hari.
+  Halaman muinai.id, varian C (Q804 c). Syarat, privasi, dan pengembalian dana disetujui Mudir 28 Nov 2026 (Q806 a).
+  Wajah halaman memakai tema gelap aplikasi (navy, tinta gading, aksen hijau cerah) dan menampilkan judul kitab yang dibaca Muin.
+  Bagian bacaan berlatar putih. Gading hanya untuk teks kitab dan ayat di latar terang.
+  Teks Arab disalin dari sumbernya oleh alat rakit: judul kitab dari katalog, nukilan dari draf 2, ayat dari mushaf.
+-->
+<style>
+@font-face { font-family: "Libre Caslon Text"; src: url("aset/huruf/LibreCaslonText-VF.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("aset/huruf/AlegreyaSans-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Amiri"; src: url("aset/huruf/Amiri-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Amiri"; src: url("aset/huruf/Amiri-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+:root {
+  --navy: #0F2C4D;
+  --hijau: #1D6443;
+  --gading: #FAF7EF;
+  --hijau-cerah: #5FB287;
+  --putih: #FFFFFF;
+  --bidang: #F2F4F6;
+  --garis: #E4E6E8;
+  --garis-muda: #EDEFF1;
+  --panel-hijau: #E8F2EC;
+  --redup: #51657A;
+  --isi: #2B4560;
+  --redup-gelap: #B8BEC2;
+  --garis-gading: #EFE8D8;
+  --garis-malam: rgba(250, 247, 239, 0.12);
+  --bidang-malam: rgba(250, 247, 239, 0.06);
+  --serif: "Libre Caslon Text", serif;
+  --sans: "Alegreya Sans", sans-serif;
+  --arab: "Amiri", serif;
+  --timbul: 0 0 0 1px var(--garis-muda), 0 2px 4px rgba(15, 44, 77, 0.05), 0 18px 44px rgba(15, 44, 77, 0.11);
+  --tepi: 48px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+body { margin: 0; background: var(--putih); color: var(--navy); font-family: var(--serif); font-size: 18px; line-height: 1.65; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--hijau); text-underline-offset: 3px; }
+a:hover { color: var(--navy); }
+:focus-visible { outline: 3px solid var(--hijau-cerah); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lompat { position: absolute; left: 16px; top: -60px; z-index: 20; padding: 10px 16px; border-radius: 22px; background: var(--hijau-cerah); color: var(--navy); font-family: var(--sans); font-weight: 700; text-decoration: none; }
+.lompat:focus { top: 12px; }
+.utuh { white-space: nowrap; }
+[lang="ar"] { font-family: var(--arab); direction: rtl; }
+.ikon-svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.wrap { width: 100%; max-width: calc(1200px + 2 * var(--tepi)); margin: 0 auto; padding: 0 var(--tepi); }
+
+/* tombol */
+.tombol { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 26px; border-radius: 27px; font-family: var(--sans); font-weight: 700; font-size: 17px; line-height: 1.2; text-decoration: none; text-align: center; }
+.tombol-terang { background: var(--hijau-cerah); color: var(--navy); }
+.tombol-terang:hover { background: var(--gading); color: var(--navy); }
+.tombol-malam { background: var(--garis-malam); color: var(--gading); }
+.tombol-malam:hover { background: rgba(250, 247, 239, 0.2); color: var(--gading); }
+.tombol-utama { background: var(--hijau); color: var(--gading); }
+.tombol-utama:hover { background: var(--navy); color: var(--gading); }
+.tombol-kecil { min-height: 44px; padding: 0 20px; font-size: 16px; border-radius: 22px; }
+
+/* malam: kepala dan pembuka */
+.malam { background: var(--navy); color: var(--gading); }
+.kepala { position: sticky; top: 0; z-index: 10; background: var(--navy); box-shadow: 0 1px 0 var(--garis-malam); }
+.kepala-isi { height: 80px; display: flex; align-items: center; gap: 24px; }
+.logo { display: flex; align-items: center; min-height: 44px; flex: none; }
+.logo img { height: 40px; width: auto; }
+.menu { display: flex; gap: 4px; margin-left: auto; }
+.menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; font-family: var(--sans); font-weight: 700; font-size: 16px; color: var(--gading); text-decoration: none; }
+.menu a:hover { background: var(--garis-malam); }
+
+.pembuka { padding: 72px 0 104px; }
+.pembuka-isi { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 80px; align-items: start; }
+.pembuka h1 { font-size: 54px; line-height: 1.08; font-weight: 700; letter-spacing: -0.015em; color: var(--gading); max-width: 17ch; }
+.lead { margin-top: 26px; font-size: 20px; line-height: 1.6; color: var(--gading); max-width: 38ch; }
+.fakta { margin-top: 18px; font-size: 18px; line-height: 1.6; color: var(--redup-gelap); max-width: 38ch; }
+.aksi { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px; }
+.keadaan { margin-top: 28px; display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.55; color: var(--redup-gelap); max-width: 42ch; }
+.keadaan .ikon-svg { margin-top: 2px; color: var(--hijau-cerah); }
+.keadaan strong { color: var(--gading); }
+
+.pustaka { padding-top: 10px; display: flex; flex-direction: column; gap: 30px; }
+.kelompok { padding-top: 22px; border-top: 1px solid var(--garis-malam); }
+.kelompok:first-child { padding-top: 0; border-top: 0; }
+.kelompok-judul { font-family: var(--sans); font-weight: 700; font-size: 15px; color: var(--hijau-cerah); }
+.kelompok-isi { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 0 30px; direction: rtl; }
+.kelompok-isi li { font-family: var(--arab); font-weight: 700; font-size: 31px; line-height: 1.75; color: var(--gading); white-space: nowrap; }
+.pustaka-kaki { font-size: 16px; line-height: 1.55; color: var(--redup-gelap); }
+
+/* bagian terang */
+.bagian { padding: 104px 0; }
+.bagian-abu { background: var(--bidang); }
+.bagian h2 { font-size: 44px; line-height: 1.14; font-weight: 700; letter-spacing: -0.012em; }
+.pengantar { margin-top: 18px; font-size: 19.5px; line-height: 1.6; color: var(--isi); max-width: 48ch; }
+.tengah { text-align: center; }
+.tengah .pengantar { margin-left: auto; margin-right: auto; }
+
+/* anatomi jawaban */
+.anatomi { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr) 470px minmax(0, 1fr); column-gap: 56px; row-gap: 18px; }
+.kartu { grid-column: 2; grid-row: 1 / span 6; display: grid; grid-template-rows: subgrid; row-gap: 18px; padding: 26px 24px; border-radius: 26px; background: var(--putih); box-shadow: var(--timbul); }
+.ket { align-self: center; font-size: 16.5px; line-height: 1.55; color: var(--isi); }
+.ket strong { display: block; font-family: var(--sans); font-weight: 700; font-size: 17px; color: var(--navy); }
+.ket-kiri { grid-column: 1; text-align: right; }
+.ket-kanan { grid-column: 3; }
+.r1 { grid-row: 1; } .r2 { grid-row: 2; } .r3 { grid-row: 3; } .r4 { grid-row: 4; } .r5 { grid-row: 5; } .r6 { grid-row: 6; }
+.tanya-blok { display: flex; flex-direction: column; gap: 12px; }
+.contoh-label { display: flex; align-items: center; gap: 10px; font-family: var(--sans); font-weight: 700; font-size: 15px; color: var(--redup); }
+.contoh-label img { width: 26px; height: 26px; }
+.tanya { align-self: flex-end; max-width: 92%; padding: 13px 17px; border-radius: 18px 18px 4px 18px; background: var(--navy); color: var(--gading); font-size: 16.5px; line-height: 1.5; }
+.inti { padding: 18px 20px 16px; border-radius: 20px; background: var(--panel-hijau); }
+.inti-label { display: block; font-family: var(--sans); font-weight: 700; font-size: 14px; color: var(--hijau); }
+.inti-hukum { margin-top: 6px; display: flex; align-items: center; gap: 12px; font-size: 29px; line-height: 1.15; font-weight: 700; }
+.centang { flex: none; width: 38px; height: 38px; border-radius: 19px; background: var(--hijau); color: var(--gading); display: flex; align-items: center; justify-content: center; }
+.centang .ikon-svg { width: 21px; height: 21px; stroke-width: 3; }
+.inti-ket { margin-top: 8px; font-size: 15.5px; line-height: 1.5; color: var(--isi); }
+.contoh-isi { font-size: 16.5px; line-height: 1.6; }
+.nukilan { display: flex; flex-direction: column; gap: 10px; }
+.sumber { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--redup); }
+.sumber .ikon-svg { color: var(--navy); }
+.sumber strong { font-family: var(--sans); font-weight: 700; font-size: 16px; color: var(--navy); }
+.arab-blok { padding: 16px 18px; border-radius: 14px; background: var(--gading); box-shadow: inset 0 0 0 1px var(--garis-gading); color: var(--navy); font-size: 22.5px; line-height: 2; text-align: right; }
+.terjemah { font-size: 15.5px; line-height: 1.6; color: var(--isi); }
+.contoh-catatan { padding-top: 14px; box-shadow: 0 -1px 0 var(--garis-muda); font-size: 14px; line-height: 1.45; color: var(--redup); }
+.anatomi-hp { display: none; }
+
+/* untuk siapa */
+.untuk { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; }
+.untuk h3 { font-size: 26px; line-height: 1.25; font-weight: 700; }
+.untuk ul { margin-top: 14px; }
+.untuk li { padding: 14px 0; border-top: 1px solid var(--garis); font-size: 18px; line-height: 1.55; }
+
+/* cara kerja */
+.kerja-daftar { margin-top: 44px; }
+.kerja-daftar div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 56px; padding: 24px 0; border-top: 1px solid var(--garis); }
+.kerja-daftar dt { font-size: 23px; line-height: 1.3; font-weight: 700; }
+.kerja-daftar dd { font-size: 18px; line-height: 1.6; color: var(--isi); max-width: 56ch; }
+.bulat { width: 46px; height: 46px; border-radius: 23px; background: var(--navy); color: var(--gading); display: flex; align-items: center; justify-content: center; }
+
+/* cara menjawab: pita malam */
+.pita { padding: 88px 0; }
+.pita h2 { font-size: 44px; line-height: 1.14; font-weight: 700; letter-spacing: -0.012em; color: var(--gading); }
+.pita .pengantar { color: var(--redup-gelap); }
+.chip-baris { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { display: flex; flex-direction: column; gap: 2px; padding: 10px 18px; border-radius: 16px; background: var(--bidang-malam); color: var(--gading); }
+.chip-aktif { background: var(--gading); color: var(--navy); }
+.chip b { font-family: var(--sans); font-weight: 700; font-size: 17px; line-height: 1.2; }
+.chip span { font-family: var(--sans); font-weight: 700; font-size: 14px; line-height: 1.2; color: var(--redup-gelap); }
+.chip-aktif span { color: var(--redup); }
+.cara-rinci { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 64px; }
+.cara-rinci div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; padding: 22px 0; border-top: 1px solid var(--garis-malam); }
+.cara-rinci dt { font-family: var(--sans); font-weight: 700; font-size: 21px; color: var(--gading); }
+.cara-rinci dt span { margin-left: 10px; font-size: 15px; color: var(--hijau-cerah); }
+.cara-rinci dd { grid-column: 1; font-size: 16.5px; line-height: 1.6; color: var(--redup-gelap); }
+.cara-rinci .ar { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--arab); font-weight: 700; font-size: 44px; line-height: 1.2; color: var(--gading); }
+.pita-catatan { margin-top: 24px; font-size: 16px; color: var(--redup-gelap); }
+
+/* kitab */
+.kitab-isi { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 64px; }
+.kitab-isi h3 { font-family: var(--sans); font-weight: 700; font-size: 19px; }
+.daftar-kitab { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
+.daftar-kitab li, .daftar-4 li { padding: 13px 0; border-top: 1px solid var(--garis); }
+.daftar-kitab b, .daftar-4 b { display: block; font-size: 18px; line-height: 1.35; font-weight: 700; }
+.daftar-kitab span, .daftar-4 span { font-size: 15.5px; color: var(--redup); }
+.daftar-4 { margin-top: 10px; }
+.kitab-catatan { margin-top: 28px; font-size: 16px; color: var(--redup); }
+
+/* guru */
+.guru-isi { max-width: 760px; margin: 0 auto; }
+.ayat { margin-top: 40px; padding: 44px 40px 34px; border-radius: 26px; background: var(--gading); text-align: center; }
+.ayat-pengantar { font-size: 16.5px; color: var(--redup); }
+.ayat-arab { margin-top: 8px; font-size: 46px; line-height: 1.9; color: var(--navy); }
+.ayat-sumber { font-family: var(--sans); font-weight: 700; font-size: 15px; color: var(--redup); }
+.ayat-terjemah { margin: 16px auto 0; max-width: 38ch; font-size: 20px; line-height: 1.55; }
+.draf-kecil { margin-top: 14px; font-family: var(--sans); font-weight: 700; font-size: 13.5px; color: var(--redup); }
+.guru-teks { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+.guru-teks p { font-size: 19px; line-height: 1.65; color: var(--isi); }
+
+/* paket */
+.harga { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3.5fr) minmax(0, 3.5fr); column-gap: 20px; }
+.latar { grid-row: 1 / span 4; border-radius: 24px; }
+.latar-bulan { grid-column: 2; background: var(--putih); box-shadow: var(--timbul); }
+.kol-tahun { background: var(--navy); }
+.harga-kepala.kol-tahun { border-radius: 24px 24px 0 0; }
+.angka-akhir.kol-tahun { border-radius: 0 0 24px 24px; }
+.harga-kepala { grid-row: 1; padding: 26px 28px 6px; font-family: var(--sans); font-weight: 700; font-size: 17px; }
+.harga-kepala small { display: block; font-size: 14px; color: var(--redup); }
+.kol-bulan { grid-column: 2; }
+.kol-tahun { grid-column: 3; color: var(--gading); }
+.kol-tahun small { color: var(--redup-gelap); }
+.paket { grid-column: 1; padding: 22px 0; border-top: 1px solid var(--garis); }
+.paket b { display: block; font-size: 26px; line-height: 1.2; font-weight: 700; }
+.paket span { display: block; margin-top: 4px; font-size: 16px; line-height: 1.5; color: var(--redup); max-width: 36ch; }
+.angka { display: flex; align-items: center; align-self: stretch; padding: 0 28px; font-size: 27px; font-weight: 700; white-space: nowrap; }
+.angka.kol-tahun { color: var(--gading); }
+.angka-akhir { padding-bottom: 24px; }
+.h1r { grid-row: 1; } .h2r { grid-row: 2; } .h3r { grid-row: 3; } .h4r { grid-row: 4; }
+.harga-catatan { margin-top: 32px; display: flex; flex-direction: column; gap: 10px; }
+.harga-catatan li { display: flex; gap: 10px; align-items: flex-start; font-size: 16.5px; color: var(--isi); }
+.harga-catatan .ikon-svg { margin-top: 3px; color: var(--hijau); }
+.paket-masa { display: none; }
+.paket-blok, .paket-harga { display: contents; }
+
+/* cara membeli */
+.jalur { margin-top: 56px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
+.jalur li { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.jalur li:not(:last-child)::after { content: ""; position: absolute; top: 15px; right: -30px; width: 18px; height: 18px; background: no-repeat center / 18px 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2351657A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E"); }
+.jalur .bulat { width: 48px; height: 48px; border-radius: 24px; }
+.waktu { margin-top: 8px; font-family: var(--sans); font-weight: 700; font-size: 15px; color: var(--hijau); }
+.jalur h3 { font-size: 22px; line-height: 1.3; font-weight: 700; }
+.jalur p { font-size: 16.5px; line-height: 1.6; color: var(--isi); }
+.surel { font-weight: 700; color: var(--navy); }
+
+/* daftar tunggu: pita malam */
+.tunggu { padding: 96px 0; }
+.tunggu-isi { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; }
+.tunggu h2 { font-size: 52px; line-height: 1.1; font-weight: 700; color: var(--gading); }
+.tunggu p { margin-top: 16px; font-size: 19.5px; line-height: 1.6; color: var(--redup-gelap); max-width: 46ch; }
+.tunggu .aksi { margin-top: 0; flex-direction: column; align-items: stretch; }
+
+/* kontak */
+.kontak-isi { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: start; }
+.identitas div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 17px 0; border-top: 1px solid var(--garis); }
+.identitas dt { font-family: var(--sans); font-weight: 700; font-size: 16px; color: var(--redup); padding-top: 1px; }
+.identitas dd { font-size: 18px; line-height: 1.55; }
+.isian { color: var(--redup); }
+
+/* ketentuan */
+.ketentuan-isi { max-width: 820px; margin: 0 auto; }
+.pasal-blok + .pasal-blok { margin-top: 72px; }
+.pasal-blok h2 { font-size: 34px; }
+.draf { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; min-height: 32px; padding: 0 14px; border-radius: 16px; background: var(--bidang); font-family: var(--sans); font-weight: 700; font-size: 14px; color: var(--navy); }
+.draf .ikon-svg { width: 16px; height: 16px; color: var(--hijau); }
+.bagian-abu .draf { background: var(--putih); }
+.pasal { margin-top: 24px; display: flex; flex-direction: column; gap: 14px; }
+.pasal p { font-size: 17.5px; line-height: 1.7; color: var(--isi); max-width: 62ch; }
+.pasal strong { font-weight: 700; color: var(--navy); }
+
+/* kaki */
+.kaki { padding: 80px 0 56px; }
+.kaki-isi { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.kunci { width: 340px; }
+.tagline { margin-top: 26px; font-size: 22px; font-weight: 700; color: var(--gading); }
+.kaki-tautan { margin-top: 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
+.kaki-tautan a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; font-family: var(--sans); font-weight: 700; font-size: 16px; color: var(--gading); text-decoration: none; }
+.kaki-tautan a:hover { background: var(--garis-malam); }
+.kaki-kecil { margin-top: 20px; font-size: 14.5px; line-height: 1.6; color: var(--redup-gelap); max-width: 62ch; }
+
+@media (max-width: 1080px) {
+  .pembuka-isi { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .pembuka h1 { max-width: 16ch; }
+  .anatomi { grid-template-columns: minmax(0, 1fr) 440px minmax(0, 1fr); column-gap: 32px; }
+  .kontak-isi, .kitab-isi, .untuk { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .kerja-daftar div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tunggu-isi { grid-template-columns: minmax(0, 1fr); }
+  .tunggu .aksi { flex-direction: row; flex-wrap: wrap; }
+  .jalur { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jalur li::after { display: none; }
+}
+@media (max-width: 900px) {
+  :root { --tepi: 32px; }
+  .menu { display: none; }
+  .kepala-isi .tombol { margin-left: auto; }
+  .anatomi { display: block; }
+  .kartu { display: flex; flex-direction: column; gap: 16px; max-width: 520px; margin: 0 auto; }
+  .ket { display: none; }
+  .anatomi-hp { display: block; max-width: 520px; margin: 28px auto 0; }
+  .anatomi-hp li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--garis); font-size: 16.5px; line-height: 1.55; color: var(--isi); }
+  .anatomi-hp .ikon-svg { margin-top: 3px; color: var(--hijau); }
+  .cara-rinci { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  :root { --tepi: 20px; }
+  body { font-size: 17px; }
+  html { scroll-padding-top: 76px; }
+  .kepala-isi { height: 64px; }
+  .logo img { height: 34px; }
+  .pembuka { padding: 36px 0 64px; }
+  .pembuka h1 { font-size: 37px; line-height: 1.12; }
+  .lead { font-size: 18px; margin-top: 20px; }
+  .fakta { font-size: 17px; }
+  .aksi { margin-top: 28px; flex-direction: column; align-items: stretch; }
+  .keadaan { font-size: 15.5px; }
+  .pembuka-isi { gap: 44px; }
+  .pustaka { gap: 22px; }
+  .kelompok:nth-child(2), .kelompok:nth-child(3) { display: none; }
+  .kelompok { padding-top: 18px; }
+  .kelompok-isi { gap: 0 16px; }
+  .kelompok-isi li { font-size: 21px; line-height: 1.65; }
+  .bagian { padding: 64px 0; }
+  .bagian h2 { font-size: 30px; line-height: 1.2; }
+  .pengantar { font-size: 17.5px; }
+  .anatomi { margin-top: 36px; }
+  .kartu { padding: 18px; border-radius: 22px; }
+  .tanya { font-size: 16px; max-width: 96%; }
+  .inti-hukum { font-size: 26px; }
+  .arab-blok { font-size: 21px; padding: 14px 16px; }
+  .untuk { margin-top: 32px; gap: 36px; }
+  .untuk h3 { font-size: 22px; }
+  .untuk li { font-size: 17px; }
+  .kerja-daftar { margin-top: 28px; }
+  .kerja-daftar div { padding: 18px 0; }
+  .kerja-daftar dt { font-size: 20px; }
+  .kerja-daftar dd { font-size: 17px; }
+  .pita { padding: 64px 0; }
+  .pita h2 { font-size: 30px; line-height: 1.2; }
+  .chip-baris { margin-top: 28px; gap: 8px; }
+  .chip { flex: 1 1 calc(50% - 4px); padding: 10px 14px; }
+  .cara-rinci { margin-top: 24px; }
+  .cara-rinci div { padding: 18px 0; gap: 4px 16px; }
+  .cara-rinci .ar { font-size: 28px; }
+  .cara-rinci dd { font-size: 16px; }
+  .kitab-isi { margin-top: 32px; gap: 36px; }
+  .daftar-kitab { grid-template-columns: minmax(0, 1fr); }
+  .daftar-kitab b, .daftar-4 b { font-size: 17px; }
+  .ayat { margin-top: 28px; padding: 28px 16px 24px; border-radius: 22px; }
+  .ayat-arab { font-size: 25px; text-wrap: balance; }
+  .ayat-terjemah { font-size: 17.5px; }
+  .guru-teks p { font-size: 17.5px; }
+  .harga { margin-top: 32px; display: flex; flex-direction: column; gap: 0; }
+  .latar, .harga-kepala { display: none; }
+  .harga .kol-tahun { border-radius: 16px; }
+  .paket-blok { display: contents; }
+  .paket { padding: 20px 0 12px; }
+  .paket b { font-size: 23px; }
+  .angka { padding: 0; }
+  .paket-harga .angka { grid-column: auto; grid-row: auto; display: block; align-self: auto; }
+  .paket-harga { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 8px; }
+  .paket-masa { display: block; font-family: var(--sans); font-weight: 700; font-size: 14px; }
+  .paket-harga .angka { padding: 12px 14px; border-radius: 16px; font-size: 21px; }
+  .paket-harga .kol-bulan { background: var(--bidang); color: var(--navy); }
+  .paket-harga .kol-bulan .paket-masa { color: var(--redup); }
+  .paket-harga .kol-tahun { background: var(--navy); color: var(--gading); }
+  .paket-harga .kol-tahun .paket-masa { color: var(--redup-gelap); }
+  .harga-catatan { margin-top: 26px; }
+  .jalur { margin-top: 36px; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .jalur li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; padding: 20px 0; border-top: 1px solid var(--garis); }
+  .jalur li > .bulat { grid-row: 1 / span 3; width: 44px; height: 44px; }
+  .jalur li > *:not(.bulat) { grid-column: 2; }
+  .waktu { margin-top: 0; }
+  .jalur h3 { font-size: 20px; }
+  .tunggu { padding: 64px 0; }
+  .tunggu h2 { font-size: 34px; }
+  .tunggu p { font-size: 17.5px; }
+  .tunggu .aksi { flex-direction: column; }
+  .identitas div { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 14px 0; }
+  .identitas dd { font-size: 17px; }
+  .pasal-blok + .pasal-blok { margin-top: 52px; }
+  .pasal-blok h2 { font-size: 26px; }
+  .pasal p { font-size: 16.5px; }
+  .kaki { padding: 56px 0 44px; }
+  .kunci { width: 320px; }
+  .tagline { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<a class="lompat" href="#isi">Lewati ke isi</a>
+
+<header class="kepala malam">
+  <div class="wrap kepala-isi">
+    <a class="logo" href="#isi" aria-label="Muin AI, ke awal halaman"><img src="aset/logo/muin-mendatar-gelap.svg" alt="Muin" width="720" height="250"></a>
+    <nav class="menu" aria-label="Bagian halaman">
+      <a href="#cara-kerja">Cara kerja</a>
+      <a href="#kitab">Kitab</a>
+      <a href="#paket">Paket</a>
+      <a href="#cara-membeli">Cara membeli</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+    <a class="tombol tombol-terang tombol-kecil" href="https://docs.google.com/forms/d/e/1FAIpQLSdr0ztKYD6CGASdfuw9xHHLImFlpqGpTgqUmWa3snD9MQEgSw/viewform" target="_blank" rel="noopener">Daftar tunggu</a>
+  </div>
+</header>
+
+<main id="isi">
+
+  <section class="pembuka malam" aria-labelledby="judul-utama">
+    <div class="wrap pembuka-isi">
+      <div>
+        <h1 id="judul-utama">Asisten <span class="utuh">tanya-jawab</span> fiqh untuk pengajar dan penuntut ilmu</h1>
+        <p class="lead">Muin AI menjawab dari kitab-kitab mu'tamad. Setiap nukilan menyebut nama kitab, juz, dan halamannya, sehingga bisa dicocokkan sendiri dengan kitab cetak.</p>
+        <p class="fakta">Bidang Fiqh Syafi'i memuat 64 kitab, dari Tuhfah al-Muhtaj sampai fatawa ulama Hadhramaut.</p>
+        <div class="aksi">
+          <a class="tombol tombol-terang" href="https://docs.google.com/forms/d/e/1FAIpQLSdr0ztKYD6CGASdfuw9xHHLImFlpqGpTgqUmWa3snD9MQEgSw/viewform" target="_blank" rel="noopener">Isi daftar tunggu
+            <svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+          <a class="tombol tombol-malam" href="https://notebooklm.link.google/Zv7HM2Faa0Jr" target="_blank" rel="noopener">Buka notebook gratis
+            <svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        </div>
+        <p class="keadaan"><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          <span><strong>Pendaftaran langganan belum dibuka.</strong> Sampai dibuka, notebook umum Fiqh Syafi'i bisa dipakai gratis dengan akun Google Anda.</span></p>
+      </div>
+      <div class="pustaka" aria-label="Sebagian kitab Fiqh Syafi'i di dalam Muin AI">
+        <div class="kelompok">
+          <p class="kelompok-judul">Syarh</p>
+          <ul class="kelompok-isi" lang="ar">
+            <li>تحفة المحتاج</li><li>نهاية المحتاج</li><li>مغني المحتاج</li><li>أسنى المطالب</li><li>فتح الوهاب</li><li>كنز الراغبين</li><li>فتح المعين</li><li>المنهاج القويم</li><li>بشرى الكريم</li>
+          </ul>
+        </div>
+        <div class="kelompok">
+          <p class="kelompok-judul">Hasyiyah</p>
+          <ul class="kelompok-isi" lang="ar">
+            <li>حاشية الجمل</li><li>حاشية الباجوري</li><li>حاشية البجيرمي</li><li>حاشية قليوبي</li><li>حاشية عميرة</li><li>إعانة الطالبين</li><li>ترشيح المستفيدين</li>
+          </ul>
+        </div>
+        <div class="kelompok">
+          <p class="kelompok-judul">Fatawa</p>
+          <ul class="kelompok-isi" lang="ar">
+            <li>الفتاوى الفقهية الكبرى</li><li>فتاوى الرملي</li><li>فتاوى السبكي</li><li>الحاوي للفتاوي</li><li>بغية المسترشدين</li><li>فتاوى الشاطري</li><li>الفتاوى الشحرية</li><li>قلائد الخرائد</li>
+          </ul>
+        </div>
+        <p class="pustaka-kaki">Sebagian dari 64 kitab Fiqh Syafi'i. Fiqh 4 Madzhab memuat 93 kitab.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian" id="contoh" aria-labelledby="h-contoh">
+    <div class="wrap">
+      <div class="tengah">
+        <h2 id="h-contoh">Isi satu jawaban</h2>
+        <p class="pengantar">Contoh dari notebook Fiqh Syafi'i. Bagian-bagiannya selalu sama, sehingga mudah dibaca dan dicocokkan.</p>
+      </div>
+      <div class="anatomi">
+        <article class="kartu" aria-label="Contoh jawaban Muin AI">
+          <div class="tanya-blok">
+            <p class="contoh-label"><img src="aset/logo/muin-favicon.svg" alt="" width="26" height="26">Contoh jawaban, Fiqh Syafi'i</p>
+            <p class="tanya">Orang yang sedang shalat menelan ludahnya yang masih berwarna hitam bekas kopi. Batalkah shalatnya?</p>
+          </div>
+          <div class="inti">
+            <span class="inti-label">Inti jawaban</span>
+            <p class="inti-hukum"><span class="centang"><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Tidak batal</p>
+            <p class="inti-ket">menurut pendapat yang lebih kuat (al-aqrab), dikuatkan <span class="utuh">Syeikh 'Ali asy-Syabramalisi</span>.</p>
+          </div>
+          <p class="contoh-isi">Warna hitam pada ludah dianggap hanya terbawa karena ludah berdekatan dengan kopi (mujawarah). Zat kopinya sendiri tidak ikut tertelan.</p>
+          <div class="nukilan">
+            <p class="sumber"><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><strong>Hasyiyah al-Jamal</strong> juz 1, hlm. 435</p>
+            <p class="arab-blok" lang="ar">«ويحتمل أن يقال بعدم الضرر؛ لأن مجرد اللون يجوز أن يكون اكتسبه الريق من مجاورته للأسود مثلا وهذا هو الأقرب أخذ مما قالوه في طهارة الماء إذا تغير بمجاور»</p>
+          </div>
+          <p class="terjemah">Ada kemungkinan dikatakan bahwa hal itu tidak membatalkan, karena sekadar warna boleh jadi diperoleh ludah dari kedekatannya dengan benda hitam, misalnya. Inilah pendapat yang lebih dekat.</p>
+          <p class="contoh-catatan">Rujukan belajar. Tanyakan kepada guru sebelum mengamalkan.</p>
+        </article>
+        <p class="ket ket-kiri r1"><strong>Pertanyaan</strong>Ditulis seperti chat biasa, dalam bahasa Indonesia.</p>
+        <p class="ket ket-kanan r2"><strong>Inti jawaban lebih dulu</strong>Hukumnya, beserta pendapat yang dikuatkan ulama.</p>
+        <p class="ket ket-kiri r3"><strong>Alasan hukum</strong>Dijelaskan dengan kalimat yang mudah.</p>
+        <p class="ket ket-kanan r4"><strong>Nukilan dan letaknya</strong>Teks Arab dari kitab, dengan nama kitab, juz, dan halaman. Cocokkan lewat perintah «Periksa nukilan».</p>
+        <p class="ket ket-kiri r5"><strong>Terjemah</strong>Arti nukilan dalam bahasa Indonesia.</p>
+        <p class="ket ket-kanan r6"><strong>Pengingat</strong>Masalah yang akan diamalkan ditanyakan kepada guru.</p>
+      </div>
+      <ul class="anatomi-hp" aria-label="Bagian setiap jawaban">
+        <li><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Inti jawaban lebih dulu, beserta pendapat yang dikuatkan ulama.</span></li>
+        <li><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Nukilan Arab dengan nama kitab, juz, dan halaman. Cocokkan lewat perintah «Periksa nukilan».</span></li>
+        <li><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Terjemah nukilan dan pengingat untuk bertanya kepada guru.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bagian bagian-abu" id="untuk-siapa" aria-labelledby="h-untuk">
+    <div class="wrap">
+      <h2 id="h-untuk">Untuk siapa</h2>
+      <p class="pengantar">Muin AI disusun untuk pekerjaan pengajar fiqh. Santri dan penuntut ilmu juga bisa memakainya.</p>
+      <div class="untuk">
+        <div>
+          <h3>Ustadz, ustadzah, dan guru fiqh</h3>
+          <ul>
+            <li>Mencari letak masalah di kitab sebelum mengajar.</li>
+            <li>Menjawab pertanyaan santri dengan nukilan yang bisa ditunjukkan halamannya.</li>
+            <li>Menjelaskan ibarat yang sulit dengan cara at-Taqrir.</li>
+            <li>Menyiapkan bahan bahtsul masail dengan cara at-Tahqiq.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Santri dan penuntut ilmu</h3>
+          <ul>
+            <li>Mengulang pelajaran dan muthala'ah.</li>
+            <li>Mencari ibarat yang pernah dibaca tetapi lupa letaknya.</li>
+            <li>Belajar membaca ibarat bersama terjemahnya.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian" id="cara-kerja" aria-labelledby="h-cara">
+    <div class="wrap">
+      <h2 id="h-cara">Cara kerja</h2>
+      <p class="pengantar">Muin AI dibuka lewat Gemini Notebook, layanan Google yang dulu bernama NotebookLM. Anda tidak perlu memasang aplikasi Muin.</p>
+      <dl class="kerja-daftar">
+        <div><dt>Akun Google sendiri</dt><dd>Anda masuk dengan akun Google Anda. Pelanggan diundang ke notebook Muin sesuai paketnya.</dd></div>
+        <div><dt>Bertanya seperti chat</dt><dd>Jawaban ditulis dalam bahasa yang Anda pakai. Tulis «Periksa nukilan» untuk mencocokkan nukilan dengan teks kitab.</dd></div>
+        <div><dt>Di HP dan laptop</dt><dd>Notebook bisa dibuka di aplikasi Gemini Notebook atau lewat peramban.</dd></div>
+        <div><dt>Batas tanya</dt><dd>Batas jumlah pertanyaan mengikuti akun Google masing-masing. Langganan Muin AI tidak menambah batas itu.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="pita malam" id="cara-menjawab" aria-labelledby="h-menjawab">
+    <div class="wrap">
+      <h2 id="h-menjawab">Cara menjawab di Fiqh Syafi'i</h2>
+      <p class="pengantar">Pilih cara yang sesuai keperluan. Fiqh 4 Madzhab memakai cara al-Jawab.</p>
+      <dl class="cara-rinci">
+        <div><dt>al-Jawab<span>Jawaban Hukum</span></dt><dd>Jawaban singkat, lalu rincian hukum tiap keadaan beserta alasannya, dengan nukilan dan terjemahnya.</dd><dd class="ar" lang="ar">الجواب</dd></div>
+        <div><dt>at-Tahqiq<span>Bahtsul Masail</span></dt><dd>Deskripsi masalah dan jawaban berperinci, lalu ibarat Arab tiap sisi masalah dengan kitab, juz, dan halamannya.</dd><dd class="ar" lang="ar">التحقيق</dd></div>
+        <div><dt>at-Ta'lil<span>Dalil dan Ta'lil</span></dt><dd>Hukum ringkas, lalu dalil, ta'lil, dan qa'idah tiap pendapat sebagaimana tertulis di kitab.</dd><dd class="ar" lang="ar">التعليل</dd></div>
+        <div><dt>at-Taqrir<span>Penjelasan Ibarat</span></dt><dd>Tempel ibarat kitab. Jawabannya menyebut letak ibarat itu, makna umumnya, dan penjelasan per potongan.</dd><dd class="ar" lang="ar">التقرير</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="bagian" id="kitab" aria-labelledby="h-kitab">
+    <div class="wrap">
+      <h2 id="h-kitab">Kitab di dalam Muin&nbsp;AI</h2>
+      <p class="pengantar">Bidang Fiqh Syafi'i memuat 64 kitab: syarh, hasyiyah, dan fatawa yang menjadi pegangan madzhab. Bidang Fiqh 4 Madzhab memuat 93 kitab Hanafi, Maliki, Syafi'i, dan Hanbali.</p>
+      <div class="kitab-isi">
+        <div>
+          <h3>Di antara kitab Fiqh Syafi'i</h3>
+          <ul class="daftar-kitab">
+            <li><b>Tuhfah al-Muhtaj</b><span>Imam Ibnu Hajar al-Haitami</span></li>
+            <li><b>Nihayah al-Muhtaj</b><span>Imam Syamsuddin ar-Ramli</span></li>
+            <li><b>Mughni al-Muhtaj</b><span>Syeikh al-Khathib asy-Syirbini</span></li>
+            <li><b>Fath al-Mu'in</b><span>Syeikh Zainuddin al-Malibari</span></li>
+            <li><b>I'anah ath-Thalibin</b><span>Sayyid Bakri Syatha</span></li>
+            <li><b>Bughyah al-Mustarsyidin</b><span>Sayyid 'Abdurrahman al-Masyhur</span></li>
+            <li><b>Hasyiyah al-Jamal</b><span>Syeikh Sulaiman al-Jamal</span></li>
+            <li><b>Hasyiyah al-Bajuri</b><span>Syeikh Ibrahim al-Bajuri</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Di antara kitab Fiqh 4 Madzhab</h3>
+          <ul class="daftar-4">
+            <li><b>Radd al-Muhtar</b><span>Hanafi</span></li>
+            <li><b>Mawahib al-Jalil</b><span>Maliki</span></li>
+            <li><b>al-Majmu' Syarh <span class="utuh">al-Muhadzdzab</span></b><span>Syafi'i</span></li>
+            <li><b>Kasysyaf al-Qina'</b><span>Hanbali</span></li>
+            <li><b>Bidayah al-Mujtahid</b><span>Perbandingan madzhab</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="kitab-catatan">Kitab diperbarui di notebook yang sama, biasanya pada malam hari. Tautan notebook Anda tetap.</p>
+    </div>
+  </section>
+
+  <section class="bagian bagian-abu" id="guru" aria-labelledby="h-guru">
+    <div class="wrap">
+      <div class="guru-isi">
+        <h2 id="h-guru" class="tengah">Muin&nbsp;AI tidak menggantikan guru</h2>
+        <div class="guru-teks">
+          <p>Muin AI membantu mencari dan membaca nukilan kitab. Jawabannya tidak dimaksudkan sebagai fatwa.</p>
+          <p>Mesin bisa keliru membaca atau keliru memahami. Karena itu setiap nukilan menyebut letaknya, supaya bisa dicocokkan dengan kitab.</p>
+          <p>Masalah yang akan diamalkan tetap ditanyakan kepada guru atau orang yang paham. Bertumpu pada AI saja, tanpa guru, itu berbahaya.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian" id="paket" aria-labelledby="h-paket">
+    <div class="wrap">
+      <h2 id="h-paket">Paket dan harga</h2>
+      <p class="pengantar">Satu paket untuk satu Gmail. Harga yang tertulis adalah jumlah yang dibayar.</p>
+      <div class="harga" role="table" aria-label="Harga paket Muin AI dalam rupiah">
+        <span class="latar latar-bulan" aria-hidden="true"></span>
+        <p class="harga-kepala kol-bulan" role="columnheader">30 hari<small>bulanan</small></p>
+        <p class="harga-kepala kol-tahun" role="columnheader">365 hari<small>tahunan</small></p>
+        <div class="paket-blok" role="row">
+          <p class="paket h2r" role="rowheader"><b>Fiqh Syafi'i</b><span>64 kitab. Cara al-Jawab, at-Tahqiq, at-Ta'lil, dan at-Taqrir.</span></p>
+          <div class="paket-harga">
+            <p class="angka kol-bulan h2r" role="cell"><span class="paket-masa">30 hari</span>Rp 30.000</p>
+            <p class="angka kol-tahun h2r" role="cell"><span class="paket-masa">365 hari</span>Rp 300.000</p>
+          </div>
+        </div>
+        <div class="paket-blok" role="row">
+          <p class="paket h3r" role="rowheader"><b>Fiqh 4 Madzhab</b><span>93 kitab empat madzhab. Cara al-Jawab.</span></p>
+          <div class="paket-harga">
+            <p class="angka kol-bulan h3r" role="cell"><span class="paket-masa">30 hari</span>Rp 30.000</p>
+            <p class="angka kol-tahun h3r" role="cell"><span class="paket-masa">365 hari</span>Rp 300.000</p>
+          </div>
+        </div>
+        <div class="paket-blok" role="row">
+          <p class="paket h4r" role="rowheader"><b>Lengkap</b><span>Fiqh Syafi'i dan Fiqh 4 Madzhab dalam satu paket.</span></p>
+          <div class="paket-harga">
+            <p class="angka angka-akhir kol-bulan h4r" role="cell"><span class="paket-masa">30 hari</span>Rp 50.000</p>
+            <p class="angka angka-akhir kol-tahun h4r" role="cell"><span class="paket-masa">365 hari</span>Rp 500.000</p>
+          </div>
+        </div>
+      </div>
+      <ul class="harga-catatan">
+        <li><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2z"/><path d="M18 14h2"/><path d="M14 18h2"/><path d="M18 18h2v2"/></svg><span>Dibayar lewat QRIS dari aplikasi bank atau dompet digital.</span></li>
+        <li><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Masa dihitung dari hari pembayaran diterima.</span></li>
+        <li><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg><span>Tidak ada penarikan otomatis.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bagian bagian-abu" id="cara-membeli" aria-labelledby="h-beli">
+    <div class="wrap">
+      <h2 id="h-beli">Cara membeli</h2>
+      <p class="pengantar">Berlaku saat pendaftaran dibuka. Semua kabar dikirim ke Gmail yang Anda pakai saat mengisi formulir.</p>
+      <ol class="jalur">
+        <li><span class="bulat"><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6"/><path d="M8.5 10h7"/><path d="M8.5 14h7"/><path d="M8.5 18h4"/></svg></span>
+          <p class="waktu">Saat mendaftar</p><h3>Isi formulir</h3><p>Formulir diisi dengan akun Google. Isinya Gmail, nama, nomor WhatsApp, dan paket yang dipilih.</p></li>
+        <li><span class="bulat"><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2z"/><path d="M18 14h2"/><path d="M14 18h2"/><path d="M18 18h2v2"/></svg></span>
+          <p class="waktu">Tautan berlaku 24 jam</p><h3>Bayar lewat QRIS</h3><p>Tautan bayar QRIS dari Midtrans dikirim ke Gmail Anda dengan judul <span class="surel">«Tautan pembayaran Muin AI»</span>. Pindai dengan aplikasi bank atau dompet digital.</p></li>
+        <li><span class="bulat"><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <p class="waktu">Sesudah bayar</p><h3>Akses dibuka</h3><p>Akses dibuka untuk Gmail itu. Email <span class="surel">«Akses Muin AI sudah aktif»</span> menyusul berisi tautan notebook dan cara memakainya.</p></li>
+        <li><span class="bulat"><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></span>
+          <p class="waktu">Menjelang masa habis</p><h3>Perpanjangan</h3><p>Email perpanjangan dikirim. Bila tidak diperpanjang, akses dicabut sehari sesudah masa habis.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tunggu malam" id="daftar-tunggu" aria-labelledby="h-tunggu">
+    <div class="wrap tunggu-isi">
+      <div>
+        <h2 id="h-tunggu">Pendaftaran belum dibuka</h2>
+        <p>Isi daftar tunggu dengan Gmail Anda. Saat pendaftaran dibuka, kabarnya dikirim lewat email. Sambil menunggu, notebook umum Fiqh Syafi'i bisa dipakai gratis.</p>
+      </div>
+      <div class="aksi">
+        <a class="tombol tombol-terang" href="https://docs.google.com/forms/d/e/1FAIpQLSdr0ztKYD6CGASdfuw9xHHLImFlpqGpTgqUmWa3snD9MQEgSw/viewform" target="_blank" rel="noopener">Isi daftar tunggu
+          <svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="tombol tombol-malam" href="https://notebooklm.link.google/Zv7HM2Faa0Jr" target="_blank" rel="noopener">Buka notebook gratis
+          <svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian" id="kontak" aria-labelledby="h-kontak">
+    <div class="wrap kontak-isi">
+      <div>
+        <h2 id="h-kontak">Kontak</h2>
+        <p class="pengantar">Pertanyaan tentang langganan dan pembayaran dijawab lewat email.</p>
+      </div>
+      <dl class="identitas">
+        <div><dt>Nama usaha</dt><dd>Muin AI</dd></div>
+        <div><dt>Alamat</dt><dd>Jl. Gurawan No. 2, Pasar Kliwon, Solo 57118, Jawa Tengah</dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:kadir110ai@gmail.com">kadir110ai@gmail.com</a></dd></div>
+        <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/muin.co.id/" target="_blank" rel="noopener">@muin.co.id</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="bagian bagian-abu" id="ketentuan" aria-label="Ketentuan">
+    <div class="wrap">
+      <div class="ketentuan-isi">
+
+        <article class="pasal-blok" id="syarat-layanan" aria-labelledby="h-syarat">
+          <h2 id="h-syarat">Syarat layanan</h2>
+          <div class="pasal">
+            <p><strong>Layanan.</strong> Muin AI memberi akses berlangganan ke notebook tanya-jawab fiqh di Gemini Notebook, layanan milik Google. Akses diberikan untuk Gmail yang didaftarkan.</p>
+            <p><strong>Akun Google.</strong> Pelanggan memakai akun Google sendiri dan mengikuti syarat layanan Google. Batas jumlah pertanyaan mengikuti akun Google masing-masing.</p>
+            <p><strong>Masa langganan.</strong> Bulanan 30 hari dan tahunan 365 hari, dihitung dari hari pembayaran diterima. Perpanjangan sebelum masa habis disambung dari tanggal akhir yang lama.</p>
+            <p><strong>Pemakaian.</strong> Satu langganan untuk satu Gmail. Akses tidak boleh dipinjamkan, dijual lagi, atau dipakai bersama.</p>
+            <p><strong>Sifat jawaban.</strong> Jawaban Muin AI adalah rujukan belajar dari kitab-kitab ulama dan tidak dimaksudkan sebagai fatwa. Jawaban bisa keliru. Masalah yang akan diamalkan ditanyakan kepada guru.</p>
+            <p><strong>Perubahan isi.</strong> Kitab dan cara menjawab bisa diperbarui. Tautan notebook pelanggan tetap sama.</p>
+            <p><strong>Berakhirnya akses.</strong> Akses dicabut sehari sesudah masa habis bila tidak diperpanjang. Akses juga bisa dicabut bila syarat ini dilanggar.</p>
+            <p><strong>Pihak lain.</strong> Gemini Notebook dan NotebookLM adalah layanan Google. Muin AI tidak berafiliasi dengan Google. Pembayaran diproses oleh Midtrans.</p>
+          </div>
+        </article>
+
+        <article class="pasal-blok" id="kebijakan-privasi" aria-labelledby="h-privasi">
+          <h2 id="h-privasi">Kebijakan privasi</h2>
+          <div class="pasal">
+            <p><strong>Data yang dikumpulkan.</strong> Saat mendaftar: Gmail, nama, nomor WhatsApp, dan paket. Saat membayar: nomor tagihan, jumlah, waktu, dan status pembayaran. Daftar tunggu: Gmail, nama, peran, lembaga bagi pengajar, bidang yang diminati, dan nomor WhatsApp bila diisi.</p>
+            <p><strong>Pemakaian data.</strong> Data dipakai untuk membuat tagihan, membuka dan mencabut akses notebook, mengirim email tagihan, akses, dan perpanjangan, serta menjawab pertanyaan Anda.</p>
+            <p><strong>Pembayaran.</strong> Pembayaran diproses Midtrans. Muin AI tidak menerima dan tidak menyimpan data rekening atau dompet digital Anda.</p>
+            <p><strong>Pertanyaan di notebook.</strong> Pertanyaan yang Anda tulis di Gemini Notebook diolah Google menurut kebijakan privasi Google. Riwayat percakapan di notebook bersama hanya terlihat oleh Anda sendiri. Tim Muin AI hanya melihat angka pemakaian harian, yaitu jumlah pengguna dan jumlah pertanyaan, tanpa isi percakapan dan tanpa nama pengguna.</p>
+            <p><strong>Penyimpanan.</strong> Data disimpan di layanan Google milik Muin AI selama Anda berlangganan, dan paling lama 12 bulan sesudah langganan berakhir, kecuali Anda meminta dihapus lebih awal. Data tidak dijual dan tidak diberikan kepada pihak lain di luar keperluan layanan ini.</p>
+            <p><strong>Hak Anda.</strong> Anda boleh meminta salinan, perbaikan, atau penghapusan data lewat email <a href="mailto:kadir110ai@gmail.com">kadir110ai@gmail.com</a>.</p>
+          </div>
+        </article>
+
+        <article class="pasal-blok" id="kebijakan-pengembalian-dana" aria-labelledby="h-kembali">
+          <h2 id="h-kembali">Kebijakan pengembalian dana</h2>
+          <div class="pasal">
+            <p><strong>Dikembalikan penuh.</strong> Dana dikembalikan penuh bila akses tidak diberikan dalam 2&nbsp;x&nbsp;24&nbsp;jam sesudah pembayaran diterima, atau bila ada gangguan dari pihak Muin AI.</p>
+            <p><strong>Sesudah akses diberikan.</strong> Pembayaran tidak dikembalikan, kecuali ada gangguan layanan dari pihak Muin AI.</p>
+            <p><strong>Cara meminta.</strong> Kirim email ke <a href="mailto:kadir110ai@gmail.com">kadir110ai@gmail.com</a> dengan nomor tagihan dan Gmail yang didaftarkan.</p>
+            <p><strong>Waktu pengembalian.</strong> Dana dikembalikan paling lambat 7 hari kerja sesudah permintaan disetujui.</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="kaki malam">
+  <div class="wrap kaki-isi">
+    <img class="kunci" src="aset/logo/muin-by-maktabah-navy-transparan.svg" alt="Muin by Maktabah Arriyadh" width="769" height="464">
+    <p class="tagline">Menemani Penuntut Ilmu</p>
+    <nav class="kaki-tautan" aria-label="Ketentuan">
+      <a href="#syarat-layanan">Syarat layanan</a>
+      <a href="#kebijakan-privasi">Kebijakan privasi</a>
+      <a href="#kebijakan-pengembalian-dana">Kebijakan pengembalian dana</a>
+      <a href="https://www.instagram.com/muin.co.id/" target="_blank" rel="noopener">Instagram @muin.co.id</a>
+    </nav>
+    <p class="kaki-kecil">Muin AI, Jl. Gurawan No. 2, Pasar Kliwon, Solo 57118, Jawa Tengah. Gemini Notebook dan NotebookLM adalah layanan Google. Muin AI tidak berafiliasi dengan Google.</p>
+  </div>
+</footer>
+</body>
+</html>
