@@ -363,6 +363,51 @@ ul, ol { padding: 0; list-style: none; }
   .kunci { width: 320px; }
   .tagline { font-size: 20px; }
 }
+
+/* cara mencari dan peraturannya */
+.cari { margin-top: 48px; counter-reset: urut; }
+.cari li { counter-increment: urut; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: 10px 48px; padding: 30px 0; border-top: 1px solid var(--garis); }
+.cari h3 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; font-size: 25px; line-height: 1.28; font-weight: 700; }
+.cari h3::before { content: counter(urut) "."; color: var(--hijau); }
+.cari-isi > p { font-size: 18px; line-height: 1.6; color: var(--isi); }
+.soal { margin-top: 14px; padding: 14px 18px 15px; border-radius: 18px; background: var(--panel-hijau); font-size: 16.5px; line-height: 1.55; }
+.soal b { display: block; font-family: var(--sans); font-weight: 700; font-size: 14px; color: var(--hijau); }
+.soal small { display: block; margin-top: 6px; font-size: 14.5px; color: var(--redup); }
+.cari-kitab { text-align: right; font-family: var(--arab); font-weight: 700; font-size: 30px; line-height: 1.6; color: var(--navy); }
+.cari-kitab span { display: block; }
+.dasar-judul { margin-top: 56px; font-size: 26px; line-height: 1.25; font-weight: 700; }
+.dasar { margin-top: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.dasar .arab-blok { min-height: 124px; }
+.dasar p + p { margin-top: 12px; }
+.dasar .sumber-kecil { margin-top: 8px; font-size: 15px; line-height: 1.45; color: var(--redup); }
+.dasar .sumber-kecil strong { display: block; font-family: var(--sans); font-weight: 700; font-size: 16px; color: var(--navy); }
+.cari-kaki { margin-top: 34px; font-size: 16px; line-height: 1.6; color: var(--redup); max-width: 72ch; }
+@media (max-width: 900px) {
+  .cari { margin-top: 32px; }
+  .cari li { display: flex; flex-direction: column; gap: 0; padding: 24px 0 26px; }
+  .cari h3 { font-size: 22px; }
+  .cari-kitab { order: 1; margin-top: 4px; font-size: 25px; line-height: 1.7; }
+  .cari-kitab span { display: inline-block; margin-left: 20px; }
+  .cari-kitab span:last-child { margin-left: 0; }
+  .cari-isi { order: 2; margin-top: 6px; }
+  .cari-isi > p { font-size: 17px; }
+  .dasar-judul { margin-top: 34px; font-size: 23px; }
+  .dasar { grid-template-columns: 1fr; gap: 28px; }
+  .dasar .arab-blok { min-height: 0; }
+}
+
+.aturan-antar { margin-top: 10px; font-size: 18px; line-height: 1.6; color: var(--isi); max-width: 60ch; }
+.aturan { margin-top: 26px; columns: 3; column-gap: 48px; }
+.aturan-klp { break-inside: avoid; padding-bottom: 28px; }
+.aturan-klp h4 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--garis); font-family: var(--sans); font-weight: 700; font-size: 16px; color: var(--hijau); }
+.aturan-klp ol { list-style: decimal; padding-left: 38px; }
+.aturan-klp li { padding: 0; font-size: 16.5px; line-height: 1.45; color: var(--redup); }
+.aturan-klp a { display: block; padding: 7px 0; color: var(--navy); text-decoration: none; }
+.aturan-klp a:hover { color: var(--hijau); text-decoration: underline; }
+.aturan-semua { margin-top: 6px; }
+@media (max-width: 1000px) { .aturan { columns: 2; } }
+@media (max-width: 700px) { .aturan { columns: 1; margin-top: 20px; } .aturan-antar { font-size: 17px; } .aturan-klp li { font-size: 17px; } .aturan-klp a { padding: 9px 0; } }
+/* akhir cara mencari */
 </style>
 </head>
 <body>
@@ -460,6 +505,51 @@ ul, ol { padding: 0; list-style: none; }
         <li><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Nukilan Arab dengan nama kitab, juz, dan halaman. Cocokkan lewat perintah «Periksa nukilan».</span></li>
         <li><svg class="ikon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Terjemah nukilan dan pengingat untuk bertanya kepada guru.</span></li>
       </ul>
+    </div>
+  </section>
+
+  <section class="bagian" id="cara-mencari" aria-labelledby="h-cari">
+    <div class="wrap">
+      <h2 id="h-cari">Cara Muin AI mencari di kitab</h2>
+      <p class="pengantar">Kitabnya dibuka berurutan, menurut 31 peraturan. Contohnya memakai soal bekas kopi di atas.</p>
+      <ol class="cari">
+        <li>
+          <h3>Tuhfah dan Nihayah lebih dulu</h3>
+          <div class="cari-isi">
+            <p>Pertanyaan diubah ke istilah Arab kitab, lalu dicari di kitab Imam Ibnu Hajar dan Imam ar-Ramli. Pendapat keduanya ditampilkan.</p>
+            <p class="soal"><b>Soal kopi</b>Keduanya menulis bahwa gula yang larut di mulut lalu ditelan membatalkan shalat. Bekas kopi belum disebut.<small>Tuhfah 2/155, Nihayah 2/52</small></p>
+          </div>
+          <div class="cari-kitab" lang="ar"><span>تحفة المحتاج</span><span>نهاية المحتاج</span></div>
+        </li>
+        <li>
+          <h3>Kitab lain melengkapi</h3>
+          <div class="cari-isi">
+            <p>Syarah lain, hasyiyah, dan fatawa diperiksa untuk syarat, alasan, pengecualian, dan cabang masalah.</p>
+            <p class="soal"><b>Soal kopi</b>Syeikh 'Ali asy-Syabramalisi membahasnya. Menurut pendapat yang lebih dekat, tidak membatalkan.<small>Hasyiyah asy-Syabramalisi 2/52</small></p>
+          </div>
+          <div class="cari-kitab" lang="ar"><span>حاشية الشبراملسي</span><span>حاشية الجمل</span></div>
+        </li>
+        <li>
+          <h3>Pendapat yang berbeda ikut ditulis</h3>
+          <div class="cari-isi">
+            <p>Tiap pendapat disertai nama pemilik dan nukilannya. Yang lemah disebut lemah kalau kitabnya menulis begitu. Muin AI tidak memilihkan.</p>
+            <p class="soal"><b>Soal kopi</b>Menurut Syeikh Ahmad ar-Rasyidi, ludah yang berubah warna pasti memuat zatnya. I'anah ath-Thalibin merangkumnya: batal kalau diketahui ada zat yang lepas ke ludah. Kalau tidak, tidak batal.<small>I'anah ath-Thalibin 2/262</small></p>
+          </div>
+          <div class="cari-kitab" lang="ar"><span>حاشية الرشيدي</span><span>إعانة الطالبين</span></div>
+        </li>
+        <li>
+          <h3>Yang tidak ada di kitab tidak dijawab sendiri</h3>
+          <div class="cari-isi">
+            <p>Masalahnya dicari sekali lagi di fatawa, terutama masalah zaman sekarang. Kalau tetap tidak ada, jawabannya «tidak ditemukan», walaupun ada masalah yang mirip.</p>
+          </div>
+          <div class="cari-kitab" lang="ar"><span>بغية المسترشدين</span><span>فتاوى الشاطري</span></div>
+        </li>
+      </ol>
+      <h3 class="dasar-judul">Peraturannya ada 31</h3>
+      <p class="aturan-antar">Ketuk satu peraturan untuk membaca penjelasannya. Yang diambil dari kitab tentang cara berfatwa disertai ibaratnya.</p>
+      <div class="aturan"><div class="aturan-klp"><h4>Mencari</h4><ol start="1"><li><a href="peraturan/#p1">Pertanyaan diubah dulu ke istilah kitab</a></li><li><a href="peraturan/#p2">Tuhfah dan Nihayah dicari lebih dulu</a></li><li><a href="peraturan/#p3">Kitab lain melengkapi</a></li><li><a href="peraturan/#p4">Hal yang bisa membuat orang salah paham ikut dicari</a></li><li><a href="peraturan/#p5">Yang belum ketemu dicari sekali lagi</a></li></ol></div><div class="aturan-klp"><h4>Menukil</h4><ol start="6"><li><a href="peraturan/#p6">Nukilan disalin huruf demi huruf</a></li><li><a href="peraturan/#p7">Satu nukilan dari satu tempat</a></li><li><a href="peraturan/#p8">Kata «kecuali» dan «selama tidak» ikut disalin</a></li><li><a href="peraturan/#p9">Terjemahnya apa adanya</a></li><li><a href="peraturan/#p10">Kitab, juz, dan halamannya ditulis</a></li><li><a href="peraturan/#p11">Ucapan tiap ulama ditulis atas namanya</a></li><li><a href="peraturan/#p12">Tidak menukil dari ingatan</a></li><li><a href="peraturan/#p13">Kitab yang masih bacaan mesin diberi tanda</a></li></ol></div><div class="aturan-klp"><h4>Menjawab</h4><ol start="14"><li><a href="peraturan/#p14">Jawaban singkat lebih dulu, lalu rinciannya</a></li><li><a href="peraturan/#p15">Masalah yang ada rinciannya dijawab dengan rinciannya</a></li><li><a href="peraturan/#p16">Jawabannya jelas sampai hilang bingungnya</a></li><li><a href="peraturan/#p17">Alasan hukumnya ikut ditulis</a></li><li><a href="peraturan/#p18">Tiap kalimat jawaban ada nukilannya</a></li><li><a href="peraturan/#p19">Ungkapan yang belum tegas tidak dijadikan hukum pasti</a></li><li><a href="peraturan/#p20">Hal pribadi penanya tidak ikut ditulis</a></li></ol></div><div class="aturan-klp"><h4>Bila ulama berbeda</h4><ol start="21"><li><a href="peraturan/#p21">Semua pendapat ditulis beserta pemiliknya</a></li><li><a href="peraturan/#p22">Muin AI tidak memilihkan</a></li><li><a href="peraturan/#p23">Ibnu Hajar dan ar-Ramli setara</a></li><li><a href="peraturan/#p24">Yang dikuatkan ulama disampaikan sebagai ucapannya</a></li><li><a href="peraturan/#p25">Pendapat yang lemah disebut lemahnya</a></li></ol></div><div class="aturan-klp"><h4>Batasnya</h4><ol start="26"><li><a href="peraturan/#p26">Muin AI penukil, bukan mufti</a></li><li><a href="peraturan/#p27">Yang tidak ketemu di kitab dijawab «tidak ditemukan»</a></li><li><a href="peraturan/#p28">Yang berkaitan diberi tanda</a></li><li><a href="peraturan/#p29">Keringanan tidak dicari-carikan</a></li><li><a href="peraturan/#p30">Nukilannya bisa diperiksa ulang</a></li><li><a href="peraturan/#p31">Yang akan diamalkan tetap ditanyakan kepada guru</a></li></ol></div></div>
+      <p class="aturan-semua"><a class="tombol tombol-utama" href="peraturan/">Baca semua peraturannya</a></p>
+      <p class="cari-kaki">Urutan ini dipakai di bidang Fiqh Syafi'i. Mesin tetap bisa keliru, jadi cocokkan nukilannya dan tanyakan kepada guru sebelum mengamalkan.</p>
     </div>
   </section>
 
